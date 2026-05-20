@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>電話番号検定 - 極限難問版</title>
+<style>
+  :root{
+    --bg:#07111f; --card:#0f1b2e; --card2:#14243b; --ink:#eaf2ff; --muted:#9fb3cc;
+    --accent:#67e8f9; --danger:#fb7185; --good:#86efac; --warn:#fde68a; --line:#27425f;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;
+    background: radial-gradient(circle at 20% 0%, #14325a 0%, #07111f 42%, #030712 100%);
+    color:var(--ink); min-height:100svh;
+  }
+  .wrap{max-width:1050px; margin:0 auto; padding:22px 14px 42px}
+  header{
+    border:1px solid var(--line); background:linear-gradient(135deg,rgba(15,27,46,.94),rgba(9,18,32,.94));
+    border-radius:24px; padding:22px; box-shadow:0 18px 50px rgba(0,0,0,.32);
+  }
+  h1{margin:0 0 6px; font-size:clamp(26px,5vw,44px); letter-spacing:.04em}
+  .sub{color:var(--muted); line-height:1.65; font-size:15px}
+  .grid{display:grid; grid-template-columns:1.2fr .8fr; gap:16px; margin-top:16px}
+  @media(max-width:840px){.grid{grid-template-columns:1fr}}
+  .panel,.quiz{
+    border:1px solid var(--line); background:rgba(15,27,46,.92); border-radius:22px; padding:18px;
+    box-shadow:0 14px 38px rgba(0,0,0,.28);
+  }
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0}
+  @media(max-width:650px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--card2); border:1px solid var(--line); border-radius:16px; padding:12px}
+  .stat b{display:block; font-size:22px}
+  .stat span{font-size:12px; color:var(--muted)}
+  .bar{height:11px; background:#08101d; border:1px solid var(--line); border-radius:999px; overflow:hidden}
+  .bar i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--accent),#a78bfa); transition:.35s}
+  .tag{display:inline-flex; gap:6px; align-items:center; border:1px solid var(--line); background:#081425; border-radius:999px; padding:7px 10px; color:#cfe7ff; font-size:12px; margin:3px}
+  .qno{color:var(--accent); font-weight:800; letter-spacing:.08em}
+  .question{font-size:clamp(19px,3.6vw,29px); line-height:1.55; font-weight:800; margin:12px 0 14px}
+  .meta{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px}
+  .choice{
+    width:100%; text-align:left; margin:9px 0; padding:15px 15px; border-radius:16px; border:1px solid var(--line);
+    background:linear-gradient(180deg,#13243c,#0d1829); color:var(--ink); font-size:16px; line-height:1.55;
+    cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:.15s;
+  }
+  .choice:hover{transform:translateY(-1px); border-color:#4f7aa8}
+  .choice:active{transform:translateY(1px) scale(.995)}
+  .choice.correct{border-color:#22c55e; background:linear-gradient(180deg,#123323,#0f2419)}
+  .choice.wrong{border-color:#f43f5e; background:linear-gradient(180deg,#3a1520,#251018)}
+  .choice:disabled{cursor:not-allowed; opacity:.98}
+  .explain{display:none; margin-top:14px; padding:15px; border:1px dashed #426586; border-radius:16px; background:#09182a; line-height:1.7}
+  .explain.show{display:block}
+  .controls{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
+  button.ctrl{
+    border:0; border-radius:14px; padding:12px 15px; font-weight:800; cursor:pointer; touch-action:manipulation;
+    background:var(--accent); color:#06202b;
+  }
+  button.ctrl.secondary{background:#1e3350; color:#e8f4ff; border:1px solid var(--line)}
+  button.ctrl.danger{background:var(--danger); color:white}
+  .mode{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px}
+  .mode button{border:1px solid var(--line); background:#0a1728; color:var(--ink); border-radius:15px; padding:13px; font-weight:800; cursor:pointer}
+  .mode button.active{border-color:var(--accent); box-shadow:0 0 0 2px rgba(103,232,249,.12) inset}
+  .log{max-height:280px; overflow:auto; font-size:13px; line-height:1.65; color:#c9d8ea; padding-right:5px}
+  .small{font-size:12px; color:var(--muted); line-height:1.6}
+  .rank{font-size:20px; font-weight:900; margin-top:8px}
+  .hidden{display:none}
+  .glitch{animation:glitch .22s linear 1}
+  @keyframes glitch{0%{filter:hue-rotate(0)} 35%{transform:translateX(-3px)} 70%{transform:translateX(3px)} 100%{transform:none}}
+  .numRain{font-family:ui-monospace,Menlo,Consolas,monospace; color:#77e6ff; opacity:.7; word-break:break-all; margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>電話番号検定 <span style="color:var(--accent)">極限難問版</span></h1>
+    <div class="sub">
+      0A0、0AB-J、050、020、060、E.164、国番号、緊急通報、番号詐欺リテラシーまで混ぜた、異様に細かい電話番号クイズです。
+      選択肢は全部それっぽいので、雰囲気回答はほぼ爆死します。
+    </div>
+    <div class="numRain" id="rain"></div>
+  </header>
+
+  <div class="grid">
+    <section class="quiz">
+      <div class="qno" id="qno">準備中</div>
+      <div class="question" id="question"></div>
+      <div class="meta" id="meta"></div>
+      <div id="choices"></div>
+      <div class="explain" id="explain"></div>
+      <div class="controls">
+        <button class="ctrl" id="nextBtn">次の問題へ</button>
+        <button class="ctrl secondary" id="hintBtn">危険なヒントを見る -2点</button>
+        <button class="ctrl secondary" id="skipBtn">棄権して解説を見る</button>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <b>モード選択</b>
+      <div class="mode">
+        <button id="modeNormal" class="active">通常：25問</button>
+        <button id="modeHell">地獄：全問</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="score">0</b><span>得点</span></div>
+        <div class="stat"><b id="streak">0</b><span>連続正解</span></div>
+        <div class="stat"><b id="acc">0%</b><span>正答率</span></div>
+        <div class="stat"><b id="remain">0</b><span>残り</span></div>
+      </div>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="rank" id="rank">称号：未受験の黒電話</div>
+      <p class="small">
+        仕様：正解 +10点、連続正解ボーナスあり。誤答 -4点。ヒント -2点。棄権 -1点。
+        “番号の見た目”だけでなく「何の番号体系か」を問います。
+      </p>
+      <hr style="border-color:var(--line); opacity:.6">
+      <b>解答ログ</b>
+      <div class="log" id="log"></div>
+      <div class="controls">
+        <button class="ctrl danger" id="restartBtn">最初からやり直す</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const BANK = [
+  {
+    cat:"日本番号計画", diff:"鬼",
+    q:"日本の電話番号で、携帯電話番号として2026年7月以降に順次利用開始予定とされた番号帯はどれ？",
+    a:"060から始まる11桁番号",
+    c:["060から始まる11桁番号","030から始まる10桁番号","0990から始まる12桁番号","020から始まる音声携帯番号"],
+    exp:"060は携帯番号の枯渇対策として追加。020は主にM2M/IoT系で、050はIP電話、030は現在の一般的な携帯番号帯ではありません。",
+    hint:"070・080・090の次に不足対策で話題になったもの。"
+  },
+  {
+    cat:"E.164", diff:"超鬼",
+    q:"ITU-T E.164で一般に示される国際電話番号の最大桁数として正しいものは？",
+    a:"15桁",
+    c:["15桁","16桁","12桁","14桁"],
+    exp:"E.164の国際番号は最大15桁。先頭の+は桁数に含めません。",
+    hint:"クレカ番号ではなく、国際電話番号の上限。"
+  },
+  {
+    cat:"E.164", diff:"鬼",
+    q:"日本の固定電話番号 06-1234-5678 をE.164風に表すとき、最も筋が良いものは？",
+    a:"+81612345678",
+    c:["+81612345678","+810612345678","+06612345678","+816012345678"],
+    exp:"国番号+81を付け、国内プレフィックスの先頭0を落とします。06は大阪市などの市外局番として国内では0付きですが、国際形式では0を取り除きます。",
+    hint:"国番号を付けると、国内用の先頭0は消えます。"
+  },
+  {
+    cat:"緊急番号", diff:"難",
+    q:"日本で海上保安庁への緊急通報番号は？",
+    a:"118",
+    c:["118","117","116","115"],
+    exp:"118は海上での事件・事故などに関する海上保安庁への緊急通報番号。110は警察、119は消防・救急です。",
+    hint:"110と119の間に潜む、海の番号。"
+  },
+  {
+    cat:"サービス番号", diff:"難",
+    q:"117番は何の番号として知られる？",
+    a:"時報",
+    c:["時報","天気予報","番号案内","電報受付"],
+    exp:"117は時報。177が天気予報、104が番号案内、115が電報受付として知られます。",
+    hint:"『今、何時？』の古典的回答。"
+  },
+  {
+    cat:"サービス番号", diff:"難",
+    q:"177番は何の番号として知られる？",
+    a:"天気予報",
+    c:["天気予報","時報","災害用伝言ダイヤル","番号案内"],
+    exp:"177は天気予報。117と混同しやすい代表格です。",
+    hint:"117と1文字違い。空模様です。"
+  },
+  {
+    cat:"日本番号計画", diff:"超鬼",
+    q:"050番号の説明として最も近いものは？",
+    a:"IP電話向けに使われる番号帯",
+    c:["IP電話向けに使われる番号帯","携帯音声専用番号帯","M2M専用番号帯","警察相談専用番号帯"],
+    exp:"050はIP電話番号として広く使われます。携帯音声は070/080/090、2026年7月以降は060も順次対象。",
+    hint:"スマホ番号というより、VoIPっぽい番号。"
+  },
+  {
+    cat:"日本番号計画", diff:"超鬼",
+    q:"020番号について、最も適切な説明は？",
+    a:"M2M/IoT用途で使われる番号帯として知られる",
+    c:["M2M/IoT用途で使われる番号帯として知られる","個人向け固定電話の全国共通番号","海難通報専用番号","国際電話の国番号"],
+    exp:"020は機器間通信・IoT/M2M用途で使われる番号帯として扱われます。音声携帯番号と混同しやすい引っかけです。",
+    hint:"人が話すより、機械がしゃべる感じ。"
+  },
+  {
+    cat:"0AB-J", diff:"極悪",
+    q:"いわゆる0AB-J番号の“J”に相当する部分の代表的なイメージは？",
+    a:"加入者番号側を含む固定電話の地理的番号体系の末尾側",
+    c:["加入者番号側を含む固定電話の地理的番号体系の末尾側","国番号の1桁目","携帯番号の事業者識別子","緊急通報の3桁目"],
+    exp:"0AB-Jは日本の固定電話等の地理的番号を表すときに使われる呼び方。0A0系番号とは性質が異なります。",
+    hint:"0A0ではなく、固定系の地理番号の話です。"
+  },
+  {
+    cat:"市外局番", diff:"鬼",
+    q:"市外局番06の代表的な地域として最も妥当なのは？",
+    a:"大阪市周辺",
+    c:["大阪市周辺","京都市中心部","奈良市全域","神戸市中心部"],
+    exp:"06は大阪市周辺で非常に有名な市外局番。関西勢には易しそうで、全国問題に混ぜると意外と落とし穴になります。",
+    hint:"“ナニワ感”が最も強い。"
+  },
+  {
+    cat:"市外局番", diff:"鬼",
+    q:"市外局番075の代表的な地域として最も妥当なのは？",
+    a:"京都市周辺",
+    c:["京都市周辺","大阪市周辺","神戸市周辺","堺市周辺"],
+    exp:"075は京都市周辺の市外局番として知られます。06、078、072などと混同しやすい問題です。",
+    hint:"市外局番だけで和菓子が出てきそう。"
+  },
+  {
+    cat:"市外局番", diff:"鬼",
+    q:"市外局番078の代表的な地域として最も妥当なのは？",
+    a:"神戸市周辺",
+    c:["神戸市周辺","大阪市周辺","京都市周辺","和歌山市周辺"],
+    exp:"078は神戸市周辺の市外局番として知られます。",
+    hint:"港町、坂、夜景。"
+  },
+  {
+    cat:"国番号", diff:"難",
+    q:"日本の国番号は？",
+    a:"+81",
+    c:["+81","+82","+86","+886"],
+    exp:"+81は日本、+82は韓国、+86は中国、+886は台湾です。全部東アジアで選択肢が嫌らしい構成です。",
+    hint:"080の頭の0を消して、この国番号を付けると日本の携帯番号になります。"
+  },
+  {
+    cat:"国番号", diff:"鬼",
+    q:"韓国の国番号は？",
+    a:"+82",
+    c:["+82","+81","+86","+852"],
+    exp:"+82は韓国。+852は香港、+86は中国、+81は日本。",
+    hint:"日本+81の隣っぽいが、国番号は地図順ではありません。"
+  },
+  {
+    cat:"国番号", diff:"鬼",
+    q:"台湾の国番号として知られるものは？",
+    a:"+886",
+    c:["+886","+852","+853","+855"],
+    exp:"+886は台湾。+852は香港、+853はマカオ、+855はカンボジア。",
+    hint:"8が多い。"
+  },
+  {
+    cat:"桁数トラップ", diff:"極悪",
+    q:"日本の一般的な携帯電話番号の国内表記として最も自然なのは？",
+    a:"090-1234-5678",
+    c:["090-1234-5678","090-123-45678","0901-234-5678","09-0123-45678"],
+    exp:"国内表記では 090/080/070-XXXX-XXXX がよく見られます。番号体系そのものと表記慣習は別物ですが、この形が最も一般的です。",
+    hint:"3-4-4の形。"
+  },
+  {
+    cat:"番号変換", diff:"超鬼",
+    q:"日本の携帯番号 090-1234-5678 を国際形式にするなら？",
+    a:"+819012345678",
+    c:["+819012345678","+8109012345678","+09012345678","+8119012345678"],
+    exp:"国内プレフィックスの0を落とし、+81を付けます。090 → +81 90 となります。",
+    hint:"090の0は国際形式では消える。"
+  },
+  {
+    cat:"プレフィックス", diff:"超鬼",
+    q:"日本の国内電話番号の先頭0は、国際形式でどう扱うのが一般的？",
+    a:"国内用プレフィックスなので国番号付与時には落とす",
+    c:["国内用プレフィックスなので国番号付与時には落とす","国番号の一部として必ず残す","市外局番の最後へ移動する","E.164では+の直後に必ず置く"],
+    exp:"日本の国内番号の先頭0は国内発信時のプレフィックス的性格があり、+81表記では通常取り除きます。",
+    hint:"06も090も、+81の後には0を残さない。"
+  },
+  {
+    cat:"緊急番号", diff:"難",
+    q:"日本で消防・救急への緊急通報番号は？",
+    a:"119",
+    c:["119","110","118","171"],
+    exp:"119は消防・救急。110は警察、118は海上保安庁、171は災害用伝言ダイヤルです。",
+    hint:"火事と救急車。"
+  },
+  {
+    cat:"災害", diff:"鬼",
+    q:"171番として知られるサービスは？",
+    a:"災害用伝言ダイヤル",
+    c:["災害用伝言ダイヤル","海上保安庁への緊急通報","時報","番号案内"],
+    exp:"171は災害用伝言ダイヤル。災害時の安否確認に関連する番号です。",
+    hint:"いない？ いや、伝言。"
+  },
+  {
+    cat:"番号案内", diff:"難",
+    q:"104番として知られるものは？",
+    a:"番号案内",
+    c:["番号案内","電報受付","時報","天気予報"],
+    exp:"104は番号案内。115電報、117時報、177天気予報とセットで覚えると混乱しがち。",
+    hint:"電話番号を知りたい時の古典サービス。"
+  },
+  {
+    cat:"電報", diff:"難",
+    q:"115番として知られるものは？",
+    a:"電報受付",
+    c:["電報受付","時報","番号案内","海上保安庁"],
+    exp:"115は電報受付として知られます。",
+    hint:"祝電・弔電の世界。"
+  },
+  {
+    cat:"詐欺リテラシー", diff:"鬼",
+    q:"“+81 90...”の表示について最も正しい理解は？",
+    a:"日本の携帯番号を国際形式で表した可能性がある",
+    c:["日本の携帯番号を国際形式で表した可能性がある","必ず海外詐欺番号である","必ず固定電話である","必ず050 IP電話である"],
+    exp:"+81は日本の国番号。+8190... は090携帯番号を国際形式にした可能性があります。ただし表示だけで安全とは断定できません。",
+    hint:"+81は日本。"
+  },
+  {
+    cat:"詐欺リテラシー", diff:"極悪",
+    q:"“非通知・自動音声・2時間後に電話停止・1番を押して”という着信への反応として最も安全なのは？",
+    a:"押さずに切り、公式窓口を自分で調べて確認する",
+    c:["押さずに切り、公式窓口を自分で調べて確認する","1番を押して本人確認情報を伝える","着信番号へすぐ折り返す","相手が名乗った組織名を信用して指示に従う"],
+    exp:"番号そのものの知識だけでなく、電話詐欺リテラシーも重要。自動音声で個人情報や操作を促すものは慎重に扱うべきです。",
+    hint:"“相手が出した導線”に乗らない。"
+  },
+  {
+    cat:"国番号", diff:"鬼",
+    q:"中国本土の国番号は？",
+    a:"+86",
+    c:["+86","+886","+852","+82"],
+    exp:"+86は中国本土。台湾+886、香港+852、韓国+82との混同を狙った問題。",
+    hint:"日本+81、韓国+82とは少し離れます。"
+  },
+  {
+    cat:"国番号", diff:"鬼",
+    q:"香港の国番号は？",
+    a:"+852",
+    c:["+852","+853","+855","+886"],
+    exp:"+852は香港。マカオ+853と非常に紛らわしいです。",
+    hint:"マカオの隣番号と混ぜられがち。"
+  },
+  {
+    cat:"国番号", diff:"極悪",
+    q:"マカオの国番号は？",
+    a:"+853",
+    c:["+853","+852","+886","+856"],
+    exp:"+853はマカオ。+852香港と1違いのひっかけ。",
+    hint:"香港+852のすぐ隣。"
+  },
+  {
+    cat:"番号体系", diff:"超鬼",
+    q:"0A0系番号の例として最も自然なものは？",
+    a:"090、080、070、050など",
+    c:["090、080、070、050など","06、075、078など","110、119、118だけ","+81、+82、+86など"],
+    exp:"0A0系は090/080/070などの非地理的番号帯の理解に近い概念。06や075は地理的番号、+81等は国番号です。",
+    hint:"0 + 何か + 0 の形っぽい。"
+  },
+  {
+    cat:"市外局番", diff:"超鬼",
+    q:"03番号の代表的な地域として最も妥当なのは？",
+    a:"東京23区周辺",
+    c:["東京23区周辺","大阪市周辺","名古屋市周辺","札幌市周辺"],
+    exp:"03は東京23区周辺の固定電話番号として非常に有名です。",
+    hint:"日本で一番“本社の代表電話”っぽい。"
+  },
+  {
+    cat:"市外局番", diff:"超鬼",
+    q:"052番号の代表的な地域として最も妥当なのは？",
+    a:"名古屋市周辺",
+    c:["名古屋市周辺","福岡市周辺","広島市周辺","仙台市周辺"],
+    exp:"052は名古屋市周辺の市外局番として知られます。",
+    hint:"味噌カツ方面。"
+  },
+  {
+    cat:"市外局番", diff:"超鬼",
+    q:"092番号の代表的な地域として最も妥当なのは？",
+    a:"福岡市周辺",
+    c:["福岡市周辺","札幌市周辺","仙台市周辺","広島市周辺"],
+    exp:"092は福岡市周辺の市外局番として知られます。",
+    hint:"博多方面。"
+  },
+  {
+    cat:"市外局番", diff:"極悪",
+    q:"011番号の代表的な地域として最も妥当なのは？",
+    a:"札幌市周辺",
+    c:["札幌市周辺","仙台市周辺","新潟市周辺","金沢市周辺"],
+    exp:"011は札幌市周辺の市外局番として知られます。",
+    hint:"雪まつり方面。"
+  },
+  {
+    cat:"市外局番", diff:"極悪",
+    q:"022番号の代表的な地域として最も妥当なのは？",
+    a:"仙台市周辺",
+    c:["仙台市周辺","札幌市周辺","広島市周辺","岡山市周辺"],
+    exp:"022は仙台市周辺の市外局番として知られます。",
+    hint:"杜の都。"
+  },
+  {
+    cat:"トリビア", diff:"地獄",
+    q:"“電話番号の先頭に+がある”ことの意味として最も近いものは？",
+    a:"国際形式で国番号が続くことを示す記号",
+    c:["国際形式で国番号が続くことを示す記号","必ず有料番号であることを示す記号","必ず衛星電話であることを示す記号","日本国内専用番号であることを示す記号"],
+    exp:"+は国際電話番号表記で国番号が続くことを示す記号として使われます。料金や安全性を直接保証する記号ではありません。",
+    hint:"数学のプラスではなく、国際電話の合図。"
+  },
+  {
+    cat:"トリビア", diff:"地獄",
+    q:"“+81(0)6-...”のような表記の(0)が意味するものとして最も近いのは？",
+    a:"国内発信時には0を付け、国際形式では通常外すという注記",
+    c:["国内発信時には0を付け、国際形式では通常外すという注記","国番号81の後に必ず0を入れる命令","大阪だけに許された特殊な国番号","内線番号の省略記号"],
+    exp:"国際表記で+81(0)6のように書かれる場合、(0)は国内からかけるときの0を示す注記です。実際に+8106...と打つ意味ではありません。",
+    hint:"カッコ内の0は“場合により付ける”合図。"
+  },
+  {
+    cat:"有料番号", diff:"鬼",
+    q:"0120番号として最も知られる用途は？",
+    a:"フリーダイヤル系",
+    c:["フリーダイヤル系","緊急通報系","国際電話の国番号","携帯電話の音声番号"],
+    exp:"0120はフリーダイヤルとして広く知られます。ただし全ての通話環境から必ず無料でつながるとは限らないケースもあります。",
+    hint:"企業の問い合わせでよく見る“無料っぽい”番号。"
+  },
+  {
+    cat:"有料番号", diff:"極悪",
+    q:"0570番号として最も知られる用途は？",
+    a:"ナビダイヤル系",
+    c:["ナビダイヤル系","フリーダイヤル系","携帯電話番号","海上保安庁"],
+    exp:"0570はナビダイヤルとして知られます。0120と並べて出されると混同しがちです。",
+    hint:"問い合わせ先で、料金表示に注意したくなる番号。"
+  },
+  {
+    cat:"表記", diff:"極悪",
+    q:"電話番号のハイフン表記について最も正しい理解は？",
+    a:"読みやすさのための区切りで、番号の本質は数字列",
+    c:["読みやすさのための区切りで、番号の本質は数字列","ハイフン位置が国番号そのものである","ハイフンの数で料金が決まる","ハイフンが無い番号は必ず無効"],
+    exp:"ハイフンは可読性のための表記上の区切り。もちろん申込書やシステムでは指定形式がある場合があります。",
+    hint:"人間の目のための区切り。"
+  },
+  {
+    cat:"ギャグ", diff:"意味不明",
+    q:"電話番号検定における最難関トラップはどれ？",
+    a:"全部それっぽい選択肢に見えて、最後は先頭0の扱いで死ぬ",
+    c:["全部それっぽい選択肢に見えて、最後は先頭0の扱いで死ぬ","090を見た瞬間に勝利確定する","市外局番は気合で全部読める","黒電話を磨くとE.164が表示される"],
+    exp:"このゲームの思想です。電話番号は“覚えるだけ”に見えて、国際形式・用途番号・桁数で普通に事故ります。",
+    hint:"0の扱いは沼。"
+  },
+  {
+    cat:"ギャグ", diff:"地獄",
+    q:"架空の番号“+81-06-090-050-020-118-119”を見たときの最も冷静な反応は？",
+    a:"番号体系が混ざり過ぎているので電話番号として扱わない",
+    c:["番号体系が混ざり過ぎているので電話番号として扱わない","大阪から海保と救急に同時転送される神番号","E.164最大15桁を余裕で満たす正統派番号","050 IP電話の市外局番06版"],
+    exp:"国番号、固定局番、携帯、IP電話、M2M、緊急番号が混ざったカオス表記。検定なら笑って切り捨てるのが正解です。",
+    hint:"番号の具材が全部乗せ過ぎます。"
+  },
+  {
+    cat:"上級判定", diff:"極悪",
+    q:"“090番号だからNTTドコモに違いない”という判断について最も正しいものは？",
+    a:"番号ポータビリティ等があるため、番号だけで現在の事業者は断定しにくい",
+    c:["番号ポータビリティ等があるため、番号だけで現在の事業者は断定しにくい","090は現在も必ずドコモ専用","090は必ず固定電話","090は必ず法人番号"],
+    exp:"携帯番号はMNPなどの影響で、番号帯だけから現在の契約事業者を断定するのは危険です。",
+    hint:"番号は引っ越すことがあります。"
+  }
+];
+
+let questions=[], idx=0, score=0, correct=0, answered=0, streak=0, mode="normal", locked=false, hinted=false;
+
+const el = id => document.getElementById(id);
+function shuffle(a){ return [...a].sort(()=>Math.random()-.5); }
+function normalizeChoices(q){
+  const arr = shuffle(q.c);
+  return arr.map((v,i)=>({label:String.fromCharCode(65+i), text:v}));
+}
+function start(){
+  const src = shuffle(BANK);
+  questions = mode==="hell" ? src : src.slice(0,25);
+  idx=0; score=0; correct=0; answered=0; streak=0; locked=false;
+  el("log").innerHTML="";
+  render();
+}
+function render(){
+  hinted=false; locked=false;
+  const q=questions[idx];
+  if(!q){ return finish(); }
+  el("qno").textContent = `Q${idx+1}/${questions.length}`;
+  el("question").textContent = q.q;
+  el("meta").innerHTML = `<span class="tag">分類：${q.cat}</span><span class="tag">難度：${q.diff}</span><span class="tag">勘回答対策：選択肢シャッフル</span>`;
+  el("explain").className="explain";
+  el("explain").innerHTML="";
+  const choices=normalizeChoices(q);
+  el("choices").innerHTML = "";
+  choices.forEach(ch=>{
+    const b=document.createElement("button");
+    b.className="choice";
+    b.type="button";
+    b.innerHTML=`<b>${ch.label}.</b> ${ch.text}`;
+    b.addEventListener("click",()=>answer(ch.text,b),{passive:true});
+    el("choices").appendChild(b);
+  });
+  updateStats();
+}
+function answer(text,btn){
+  if(locked) return;
+  locked=true;
+  const q=questions[idx];
+  const ok=text===q.a;
+  answered++;
+  document.querySelectorAll(".choice").forEach(b=>{
+    b.disabled=true;
+    if(b.textContent.includes(q.a)) b.classList.add("correct");
+  });
+  if(ok){
+    correct++; streak++;
+    const bonus = Math.min(8, Math.floor(streak/3)*2);
+    score += 10 + bonus;
+    btn.classList.add("correct");
+    addLog(`✅ Q${idx+1} 正解：${q.a}（+${10+Math.min(8, Math.floor(streak/3)*2)}）`);
+  }else{
+    streak=0; score-=4;
+    btn.classList.add("wrong");
+    document.body.classList.add("glitch");
+    setTimeout(()=>document.body.classList.remove("glitch"),240);
+    addLog(`❌ Q${idx+1} 誤答：選択「${text}」 / 正解「${q.a}」（-4）`);
+  }
+  showExplain(q, ok);
+  updateStats();
+}
+function showExplain(q, ok){
+  el("explain").className="explain show";
+  el("explain").innerHTML = `<b>${ok?"正解！":"不正解。"}</b><br>${q.exp}`;
+}
+function addLog(s){
+  const d=document.createElement("div");
+  d.textContent=s;
+  el("log").prepend(d);
+}
+function updateStats(){
+  el("score").textContent=score;
+  el("streak").textContent=streak;
+  el("acc").textContent=answered?Math.round(correct/answered*100)+"%":"0%";
+  el("remain").textContent=Math.max(0,questions.length-idx-1);
+  el("prog").style.width=(idx/questions.length*100)+"%";
+  el("rank").textContent="称号："+rankName();
+}
+function rankName(){
+  if(answered===0) return "未受験の黒電話";
+  const rate=correct/answered;
+  if(score>=310 && rate>.88) return "総務省の地下で番号表を暗記した人";
+  if(score>=230 && rate>.78) return "E.164を寝言で言う人";
+  if(score>=160 && rate>.65) return "市外局番の辻斬り";
+  if(score>=90) return "050と020を間違えない民";
+  if(score>=30) return "時報と天気予報の区別はつく";
+  if(score>=0) return "黒電話を磨く修行僧";
+  return "番号体系に焼かれた人";
+}
+function finish(){
+  el("qno").textContent="終了";
+  el("question").textContent=`結果：${score}点 / 正答率 ${answered?Math.round(correct/answered*100):0}%`;
+  el("meta").innerHTML=`<span class="tag">${rankName()}</span><span class="tag">正解 ${correct}/${answered}</span>`;
+  el("choices").innerHTML="";
+  el("explain").className="explain show";
+  el("explain").innerHTML = "お疲れさまでした。これは電話番号というより、番号計画の暗黒武術です。<br>満点近い場合、電話帳があなたを恐れています。";
+  el("prog").style.width="100%";
+}
+el("nextBtn").addEventListener("click",()=>{
+  if(idx < questions.length){ idx++; render(); }
+});
+el("skipBtn").addEventListener("click",()=>{
+  if(locked) return;
+  locked=true; answered++; streak=0; score-=1;
+  const q=questions[idx];
+  document.querySelectorAll(".choice").forEach(b=>{
+    b.disabled=true;
+    if(b.textContent.includes(q.a)) b.classList.add("correct");
+  });
+  addLog(`🏳️ Q${idx+1} 棄権：正解「${q.a}」（-1）`);
+  showExplain(q,false); updateStats();
+});
+el("hintBtn").addEventListener("click",()=>{
+  if(locked || hinted) return;
+  hinted=true; score-=2;
+  const q=questions[idx];
+  el("explain").className="explain show";
+  el("explain").innerHTML=`<b>危険なヒント：</b>${q.hint}`;
+  addLog(`💡 Q${idx+1} ヒント使用（-2）`);
+  updateStats();
+});
+el("restartBtn").addEventListener("click",start);
+el("modeNormal").addEventListener("click",()=>{
+  mode="normal"; el("modeNormal").classList.add("active"); el("modeHell").classList.remove("active"); start();
+});
+el("modeHell").addEventListener("click",()=>{
+  mode="hell"; el("modeHell").classList.add("active"); el("modeNormal").classList.remove("active"); start();
+});
+function rain(){
+  const parts=["090","080","070","060","050","020","03","06","075","078","110","118","119","171","177","+81","+82","+86","+886","+852","E.164"];
+  el("rain").textContent = shuffle(parts).concat(shuffle(parts)).join("  ・  ");
+}
+rain(); setInterval(rain,3800);
+start();
+</script>
+</body>
+</html>
